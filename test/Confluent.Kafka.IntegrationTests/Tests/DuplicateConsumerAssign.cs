@@ -23,21 +23,21 @@ using Xunit;
 
 namespace Confluent.Kafka.IntegrationTests
 {
-    /// <summary>
-    ///     This is an experiment to see what happens when two consumers in the
-    ///     same group read from the same topic/partition.
-    /// </summary>
-    /// <remarks>
-    ///     You should never do this, but the brokers don't actually prevent it.
-    /// </remarks>
     public static partial class Tests
     {
+        /// <summary>
+        ///     This is an experiment to see what happens when two consumers in the
+        ///     same group read from the same topic/partition.
+        /// </summary>
+        /// <remarks>
+        ///     You should never do this, but the brokers don't actually prevent it.
+        /// </remarks>
         [Theory, MemberData(nameof(KafkaParameters))]
         public static void DuplicateConsumerAssign(string bootstrapServers, string topic)
         {
             var consumerConfig = new Dictionary<string, object>
             {
-                { "group.id", "u-bute-group" },
+                { "group.id", "test-consumer-group" },
                 { "bootstrap.servers", bootstrapServers },
                 { "session.timeout.ms", 6000 }
             };
