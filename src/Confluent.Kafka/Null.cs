@@ -14,12 +14,15 @@
 //
 // Refer to LICENSE for more information.
 
+using Confluent.Kafka.Serialization;
+
+
 namespace Confluent.Kafka
 {
     /// <summary>
-    ///     A type that allows null key or values to be 
-    ///     enforced on serializing producers and 
-    ///     deserializing consumers.
+    ///     A type for use in conjunction with <see cref="NullSerializer" />
+    ///     and <see cref="NullDeserializer" /> that enables null key or 
+    ///     values to be enforced when producing or consuming messages.
     /// </summary>
     public sealed class Null
     {
