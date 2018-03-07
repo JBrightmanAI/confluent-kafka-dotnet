@@ -1,4 +1,4 @@
-﻿// Copyright 2016-2018 Confluent Inc.
+﻿// Copyright 2018 Confluent Inc.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -52,6 +52,7 @@ namespace Confluent.Kafka.Examples.AvroSpecific
                 { "avro.serializer.buffer.bytes", 50 },
                 { "avro.serializer.auto.register.schemas", true }
             };
+
             var consumerConfig = new Dictionary<string, object>
             {
                 { "bootstrap.servers", bootstrapServers },
@@ -88,16 +89,17 @@ namespace Confluent.Kafka.Examples.AvroSpecific
             using (var consumer = new Consumer<string, User>(consumerConfig, new AvroDeserializer<string>(), new AvroDeserializer<User>()))
             using (var producer = new Producer<string, User>(producerConfig, new AvroSerializer<string>(), new AvroSerializer<User>()))
             {
-                consumer.OnMessage += (o, e) 
+                consumer.OnMessage += (o, e)
                     => Console.WriteLine($"user key name: {e.Key}, user value favorite color: {e.Value.favorite_color}");
-                
+
                 consumer.OnError += (_, e)
-                    => Console.WriteLine(e.Reason);
+                    => Console.WriteLine("Error: " + e.Reason);
 
                 consumer.OnConsumeError += (_, e)
-                    => Console.WriteLine(e.Error.Reason);
-                
+                    => Console.WriteLine("Consume error: " + e.Error.Reason);
+
                 consumer.Subscribe(topicName);
+
                 CancellationTokenSource cts = new CancellationTokenSource();
                 var consumeTask = Task.Factory.StartNew(() =>
                 {
@@ -114,8 +116,9 @@ namespace Confluent.Kafka.Examples.AvroSpecific
                 while ((text = Console.ReadLine()) != "q")
                 {
                     User user = new User { name = text, favorite_color = "green", favorite_number = i++ };
-                    var deliveryReport = producer.ProduceAsync(topicName, text, user).Result;
-                    Console.WriteLine($"Partition: {deliveryReport.Partition}, Offset: {deliveryReport.Offset}");
+                    producer
+                        .ProduceAsync(topicName, text, user)
+                        .ContinueWith(task => Console.WriteLine($"Wrote to: {task.Result.TopicPartitionOffset}"));
                 }
 
                 cts.Cancel();
