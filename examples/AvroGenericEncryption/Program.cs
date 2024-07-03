@@ -31,7 +31,7 @@ using System.Threading;
 using System.Threading.Tasks;
 
 
-namespace Confluent.Kafka.Examples.AvroGeneric
+namespace Confluent.Kafka.Examples.AvroGenericEncryption
 {
     class Program
     {
